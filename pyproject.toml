@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "TDSE-simulator"
+version = "0.2.0"
+readme = "README.md"
+license = { text = "MIT" }
+keywords = ["quantum", "schrodinger", "simulation", "physics"]
+description = "Tested 1D/2D time-dependent Schrodinger equation solvers (hbar = m = 1)"
+requires-python = ">=3.10"
+dependencies = ["numpy>=2.0", "scipy", "matplotlib", "pillow"]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
