@@ -5,7 +5,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 from _common import save
-from qsim import (Grid1D, CrankNicolson1D, SplitStep1D, eigenstates_1d, imaginary_time_states_1d,
+from tdse import (Grid1D, CrankNicolson1D, SplitStep1D, eigenstates_1d, imaginary_time_states_1d,
                   gaussian_packet_1d, harmonic)
 
 fig, axes = plt.subplots(1, 3, figsize=(14, 3.8))

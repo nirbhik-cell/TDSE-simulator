@@ -18,7 +18,7 @@ def square_barrier(x, V0, width, center=0.0):
 
 
 def double_well(x, a=2.0, b=1.0):
-    """Quartic double well V = b (x^2 - a^2)^2 / a^2 ... minima at x = +-a."""
+    """Quartic double well V = b (x^2 - a^2)^2 / a^2, with minima at x = +-a."""
     return b * (x**2 - a**2) ** 2 / a**2
 
 

@@ -4,7 +4,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 from _common import save
-from qsim import Grid1D, SplitStep1D, gaussian_packet_1d, square_barrier, absorbing_boundary, norm_1d
+from tdse import Grid1D, SplitStep1D, gaussian_packet_1d, square_barrier, absorbing_boundary, norm_1d
 
 g = Grid1D(L=160.0, n=3200)
 V0, a, k0, sigma = 2.0, 1.0, 1.4, 4.0

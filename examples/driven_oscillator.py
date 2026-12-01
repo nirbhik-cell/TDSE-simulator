@@ -4,7 +4,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 from _common import save
-from qsim import Grid1D, DrivenSplitStep1D, gaussian_packet_1d, driven_harmonic, expect_x
+from tdse import Grid1D, DrivenSplitStep1D, gaussian_packet_1d, driven_harmonic, expect_x
 
 g = Grid1D(L=60.0, n=1200)
 F, dt, T = 0.1, 0.005, 40.0

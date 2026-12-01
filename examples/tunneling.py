@@ -9,7 +9,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.animation import FuncAnimation, PillowWriter
 
-from qsim import Grid1D, CrankNicolson1D, gaussian_packet_1d, square_barrier
+from tdse import Grid1D, CrankNicolson1D, gaussian_packet_1d, square_barrier
 
 OUT = os.path.join(os.path.dirname(__file__), "..", "figures")
 os.makedirs(OUT, exist_ok=True)

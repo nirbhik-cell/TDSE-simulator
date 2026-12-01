@@ -3,7 +3,7 @@
 import numpy as np
 import pytest
 
-from qsim import (
+from tdse import (
     Grid1D,
     CrankNicolson1D,
     SplitStep1D,
@@ -14,7 +14,7 @@ from qsim import (
     square_barrier,
     eigenstates_1d,
 )
-from qsim.states import mean_and_std_1d
+from tdse.states import mean_and_std_1d
 
 
 def test_crank_nicolson_conserves_norm():

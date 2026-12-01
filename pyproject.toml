@@ -16,7 +16,7 @@ dependencies = ["numpy>=2.0", "scipy", "matplotlib", "pillow"]
 dev = ["pytest"]
 
 [tool.setuptools.packages.find]
-where = ["src"]
+include = ["tdse*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

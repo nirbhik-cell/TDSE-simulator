@@ -4,9 +4,9 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 from _common import save
-from qsim import (Grid1D, CrankNicolson1D, eigenstates_1d, gaussian_packet_1d, free, finite_well,
+from tdse import (Grid1D, CrankNicolson1D, eigenstates_1d, gaussian_packet_1d, free, finite_well,
                   delta_well, morse, linear_potential)
-from qsim import analytic as an
+from tdse import analytic as an
 
 
 def panel(ax, x, V, E, psi, exact, title, xlim, ylim, scale):

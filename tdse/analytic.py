@@ -70,20 +70,18 @@ def finite_well_levels(V0, width):
         k, kap = np.sqrt(2 * E), np.sqrt(2 * (V0 - E))
         return k * np.cos(k * a / 2) + kap * np.sin(k * a / 2)
 
-    # A state exists in each window where k a / 2 passes through a multiple of pi / 2.
-    kmax = np.sqrt(2 * V0)
-    n_max = int(np.floor(kmax * a / np.pi)) + 1
+    # Exactly one root lies in each interval k in [j pi / a, (j + 1) pi / a] below sqrt(2 V0);
+    # j even gives an even state, j odd an odd one.
     levels = []
-    for j in range(n_max + 1):
-        lo = 0.5 * (j * np.pi / a) ** 2 * 1.0  # k a / 2 = j pi / 2  ->  k = j pi / a
+    j = 0
+    while 0.5 * (j * np.pi / a) ** 2 < V0:
+        lo = max(0.5 * (j * np.pi / a) ** 2, 1e-12)
         hi = min(0.5 * ((j + 1) * np.pi / a) ** 2, V0 * (1 - 1e-12))
-        if lo >= V0:
-            break
         f = even if j % 2 == 0 else odd
-        lo = max(lo, 1e-12)
         if f(lo) * f(hi) < 0:
             levels.append(brentq(f, lo, hi, xtol=1e-14))
-    return np.array(sorted(levels))
+        j += 1
+    return np.array(levels)
 
 
 def delta_well_energy(strength):
@@ -117,3 +115,23 @@ def step_reflection(k, V0):
     """
     q = np.sqrt(k**2 - 2 * V0)
     return ((k - q) / (k + q)) ** 2
+
+
+def barrier_transmission(k, V0, a):
+    """Transmission probability of a rectangular barrier (height V0, width a) at wavenumber k.
+
+    Below the top (E < V0):  T = 1 / (1 + V0^2 sinh^2(kappa a) / (4 E (V0 - E)))
+    Above the top (E > V0):  T = 1 / (1 + V0^2 sin^2(q a)     / (4 E (E - V0)))
+    with E = k^2 / 2, kappa = sqrt(2 (V0 - E)), q = sqrt(2 (E - V0)). Above the top T reaches 1
+    whenever q a is a multiple of pi (the barrier is then a half-wave plate for the particle).
+    """
+    k = np.asarray(k, dtype=float)
+    E = 0.5 * k**2
+    d = E - V0
+    near = np.abs(d) < 1e-9
+    d_safe = np.where(near, 1.0, d)
+    below = np.sinh(np.sqrt(2 * np.abs(d_safe)) * a) ** 2 / np.abs(d_safe)
+    above = np.sin(np.sqrt(2 * np.abs(d_safe)) * a) ** 2 / np.abs(d_safe)
+    S = np.where(d_safe < 0, below, above)
+    S = np.where(near, 2 * a**2, S)  # limit E -> V0
+    return 1.0 / (1.0 + V0**2 * S / (4 * E))

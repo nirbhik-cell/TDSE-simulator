@@ -9,8 +9,8 @@ Usage:
     python docs/build_site.py                      # writes site/index.html, for deployment
     ASSET_BASE=https://nirbhik-cell.github.io python docs/build_site.py   # for local preview
 
-The README is the single source: math is written as $...$ and $$...$$ there and converted
-to the \\( \\) and \\[ \\] delimiters the main site's math.js expects.
+The page is README.md followed by docs/theory.md. Math is written as $...$ and $$...$$ in
+both and converted to the \\( \\) and \\[ \\] delimiters the main site's math.js expects.
 """
 
 import html
@@ -27,15 +27,24 @@ SITE = "https://nirbhik-cell.github.io"
 PAGE_URL = SITE + "/TDSE-simulator/"
 TITLE = "TDSE-simulator"
 
-src = open(os.path.join(ROOT, "README.md"), encoding="utf-8").read()
+readme = open(os.path.join(ROOT, "README.md"), encoding="utf-8").read()
+theory = open(os.path.join(ROOT, "docs", "theory.md"), encoding="utf-8").read()
 
-# ---- cut the parts the page replaces (title, badges, contents list) -------------------------
-m = re.search(r"^\*\*(Tested numerical solvers[^\n]*)\*\*\s*$", src, re.M)
+# The page supplies its own title, badge row and tagline.
+m = re.search(r"^\*\*([^\n]+)\*\*\s*$", readme, re.M)
 if not m:
     sys.exit("README tagline not found")
 lede = m.group(1)
-body = src[m.end():]
-body = re.sub(r"\n## Contents\n.*?\n---\n", "\n", body, count=1, flags=re.S)
+readme_body = readme[m.end():]
+readme_body = readme_body.replace(
+    ", and the same text is on the [project page](https://nirbhik-cell.github.io/TDSE-simulator/)", ""
+)
+theory_body = theory.replace("# Theory and validation notes", "## Theory and validation notes", 1)
+
+# On the page the theory is a later section, not a separate file.
+main_part, _, license_part = readme_body.partition("\n## License")
+body = main_part + "\n\n" + theory_body + "\n\n## License" + license_part
+body = body.replace("(docs/theory.md)", "(#theory-and-validation-notes)")
 
 # ---- protect math from the markdown parser -------------------------------------------------
 maths = []
@@ -92,7 +101,7 @@ content = re.sub(r"zzmath(\d+)zz", restore, content)
 
 # ---- links: files in the repo go to GitHub; figures are published next to the page ------------
 content = re.sub(
-    r'href="((?:tests|src|examples|docs)/[^"]*|LICENSE)"',
+    r'href="((?:tests|tdse|examples|docs)/[^"]*|LICENSE)"',
     lambda m_: 'href="%s/blob/main/%s"' % (REPO, m_.group(1)),
     content,
 )
@@ -103,9 +112,6 @@ toc = "".join(
     '<li><a href="#%s">%s</a></li>' % (i, re.sub(r"^\d+\.\s*", "", re.sub(r"<[^>]+>", "", t).strip()))
     for i, t in heads
 )
-
-abstract = re.search(r"<h2 id=\"abstract\">.*?</h2>\s*<p>(.*?)</p>", content, re.S)
-description = re.sub(r"<[^>]+>|\s+", " ", abstract.group(1))[:200].strip() if abstract else lede
 
 A = BASE  # prefix for the main site's assets
 
@@ -146,6 +152,7 @@ page = f"""<!doctype html>
     <link rel="stylesheet" href="{A}/assets/vendor/katex/katex.min.css">
     <style>
       /* project page extras that the main stylesheet does not cover */
+      .keynums {{ font: 500 0.82rem var(--font-mono); letter-spacing: 0.04em; color: var(--text-dim); margin-top: 0.4rem; }}
       .article__body table img {{ margin: 0; border: 0; }}
       .article__body .arithmatex {{ overflow-x: auto; }}
       .article__body div.arithmatex {{ margin: 1.2rem 0; }}
@@ -190,10 +197,11 @@ page = f"""<!doctype html>
 <article class="article">
   <header class="article__header">
     <a class="back-link" href="/projects/">&larr; Back to projects</a>
-    <p class="eyebrow">Project &middot; Python &middot; 2026</p>
+    <p class="eyebrow">Computational physics &middot; Quantum mechanics &middot; 2026</p>
     <h1>{TITLE}</h1>
     <p class="article__lede">{html.escape(lede)}</p>
     <p class="article__links"><a href="{REPO}" target="_blank" rel="noopener">Source on GitHub</a></p>
+    <p class="keynums">&hbar; = m = 1 &nbsp;&middot;&nbsp; unitary to 10<sup>&minus;10</sup> &nbsp;&middot;&nbsp; second order in &Delta;t and &Delta;x &nbsp;&middot;&nbsp; 31 tests against exact results</p>
   </header>
   <nav class="toc" aria-labelledby="toc-title">
     <h2 id="toc-title">On this page</h2>

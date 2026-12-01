@@ -9,7 +9,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.animation import FuncAnimation, PillowWriter
 
-from qsim import Grid2D, SplitStep2D, gaussian_packet_2d, double_slit_wall, norm_2d
+from tdse import Grid2D, SplitStep2D, gaussian_packet_2d, double_slit_wall, norm_2d
 
 OUT = os.path.join(os.path.dirname(__file__), "..", "figures")
 os.makedirs(OUT, exist_ok=True)

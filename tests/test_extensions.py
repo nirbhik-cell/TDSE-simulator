@@ -3,7 +3,7 @@
 import numpy as np
 import pytest
 
-from qsim import (
+from tdse import (
     Grid1D,
     Grid2D,
     CrankNicolson1D,
@@ -73,7 +73,7 @@ def test_imaginary_time_matches_eigensolver():
 
 
 def test_imaginary_time_double_well_has_tunnel_split_doublet():
-    from qsim import double_well
+    from tdse import double_well
 
     g = Grid1D(L=16.0, n=640)
     V = double_well(g.x, a=2.0, b=2.0)

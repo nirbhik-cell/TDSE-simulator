@@ -3,7 +3,7 @@
 import numpy as np
 import pytest
 
-from qsim import (
+from tdse import (
     Grid1D,
     CrankNicolson1D,
     eigenstates_1d,
@@ -11,12 +11,13 @@ from qsim import (
     free,
     finite_well,
     step_potential,
+    square_barrier,
     delta_well,
     morse,
     linear_potential,
     norm_1d,
 )
-from qsim import analytic as an
+from tdse import analytic as an
 
 
 def test_infinite_well_discrete_spectrum_is_exact():
@@ -100,3 +101,22 @@ def test_step_potential_reflection():
     R_num = np.sum(np.abs(psi[g.x < 0]) ** 2) * g.dx
     assert norm_1d(psi, g.dx) == pytest.approx(1.0, abs=1e-10)
     assert R_num == pytest.approx(R_exact, rel=0.03)
+
+
+def test_transmission_spectrum_from_one_wavepacket():
+    # A broad packet hits a barrier once. The transmitted part has momentum density
+    # T(k) |phi0(k)|^2, so T(k) = |phi_T|^2 / |phi_0|^2 for every k in the packet,
+    # including the resonances above the barrier top.
+    V0, a = 2.0, 3.0
+    g = Grid1D(L=800.0, n=16000)
+    V = square_barrier(g.x, V0, a, center=0.5 * g.dx)
+    psi0 = gaussian_packet_1d(g.x, -40.0, 2.0, 2.2)
+    psi = CrankNicolson1D(g, V, dt=0.02).evolve(psi0.copy(), int(round(90 / 0.02)))
+    transmitted = np.where(g.x > a / 2 + 2, psi, 0)
+
+    inc = np.abs(np.fft.fft(psi0)) ** 2
+    out = np.abs(np.fft.fft(transmitted)) ** 2
+    k = g.k
+    ok = (k > 0.4) & (k < 4.0) & (inc > 2e-3 * inc.max())
+    assert ok.sum() > 100
+    assert out[ok] / inc[ok] == pytest.approx(an.barrier_transmission(k[ok], V0, a), abs=0.015)

@@ -1,15 +1,11 @@
-r"""Time evolution of  i d(psi)/dt = H psi,  H = -(1/2) nabla^2 + V   (hbar = m = 1).
+r"""Solvers for i dpsi/dt = H psi with H = -(1/2) laplacian + V (hbar = m = 1).
 
-Three solvers:
+CrankNicolson1D   (1 + i dt H/2) psi' = (1 - i dt H/2) psi, hard walls (psi = 0 outside the grid).
+SplitStep1D/2D    Strang splitting e^{-iV dt/2} F^-1 e^{-i k^2 dt/2} F e^{-iV dt/2}, periodic box.
+DrivenSplitStep1D the same for a potential V(x, t).
+imaginary_time_states_1d   lowest eigenstates by evolving in t -> -i tau.
 
-* CrankNicolson1D : implicit, second-order in dt and dx, unitary, hard-wall
-  (psi = 0) boundaries. Solves
-      (1 + i dt H / 2) psi^{n+1} = (1 - i dt H / 2) psi^n
-  with a pre-factorized sparse matrix.
-
-* SplitStep1D / SplitStep2D : Strang splitting
-      psi -> e^{-i V dt/2} F^{-1} e^{-i k^2 dt/2} F e^{-i V dt/2} psi
-  Periodic boundaries, second-order in dt, spectrally accurate in space.
+Complex V is allowed everywhere; a negative imaginary part absorbs probability.
 """
 
 import numpy as np
@@ -107,28 +103,22 @@ class DrivenSplitStep1D:
         return psi
 
 
-def imaginary_time_states_1d(grid, V, n_states=1, dtau=0.01, n_steps=4000, tol=1e-12, guess=None):
+def imaginary_time_states_1d(grid, V, n_states=1, dtau=0.01, n_steps=4000, tol=1e-12):
     """Lowest eigenstates by imaginary-time evolution (t -> -i tau).
 
-    Propagating with e^{-H tau} damps every component by e^{-E tau}, so the lowest
-    energy survives. Excited states are found by re-orthogonalizing against the
-    states already found after every step. Uses Strang splitting, so the energies
-    carry an O(dtau^2) error and the box is periodic.
+    e^{-H tau} damps each component by e^{-E tau}, so the lowest energy survives.
+    Excited states are found by projecting out the states already found after every
+    step. Strang splitting makes the energies off by O(dtau^2), and the box is periodic.
 
     Returns (E, psi) with psi[:, j] normalized, like eigenstates_1d.
     """
     half_V = np.exp(-0.5 * V * dtau)
     kinetic = np.exp(-0.5 * grid.k**2 * dtau)
     dx = grid.dx
-    rng = np.random.default_rng(0)
     found, energies = [], []
 
     for j in range(n_states):
-        if guess is not None and j == 0:
-            psi = np.asarray(guess, dtype=complex).copy()
-        else:
-            psi = np.exp(-(grid.x**2) / 8) * (1 + 0.1 * rng.standard_normal(grid.n)) + 0j
-            psi = psi * (grid.x ** (j % 2))  # parity hint speeds up convergence
+        psi = grid.x**j * np.exp(-(grid.x**2) / 8) + 0j  # start with the right parity
         E_old = np.inf
         for it in range(n_steps):
             psi = half_V * psi

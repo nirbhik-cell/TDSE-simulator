@@ -1,4 +1,4 @@
-"""qsim: small, tested solvers for the time-dependent Schrodinger equation.
+"""tdse: small, tested solvers for the time-dependent Schrodinger equation.
 
 Units: hbar = m = 1 throughout.
 """

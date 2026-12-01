@@ -9,7 +9,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.animation import FuncAnimation, PillowWriter
 
-from qsim import (
+from tdse import (
     Grid1D,
     CrankNicolson1D,
     eigenstates_1d,
