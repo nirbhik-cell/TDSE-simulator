@@ -4,7 +4,7 @@ and imaginary-time relaxation to the eigenstates."""
 import matplotlib.pyplot as plt
 import numpy as np
 
-from _common import save
+from _common import save, FG
 from tdse import (Grid1D, CrankNicolson1D, SplitStep1D, eigenstates_1d, imaginary_time_states_1d,
                   gaussian_packet_1d, harmonic)
 
@@ -20,7 +20,7 @@ for n in (150, 300, 600, 1200, 2400):
     errs.append(np.max(np.abs(E - (np.arange(4) + 0.5))))
 dxs, errs = np.array(dxs), np.array(errs)
 ax.loglog(dxs, errs, "o-", label="max eigenvalue error")
-ax.loglog(dxs, errs[0] * (dxs / dxs[0]) ** 2, "k--", lw=1, label=r"$\propto \Delta x^2$")
+ax.loglog(dxs, errs[0] * (dxs / dxs[0]) ** 2, "--", color=FG, lw=1, label=r"$\propto \Delta x^2$")
 ax.set_xlabel(r"$\Delta x$"); ax.set_ylabel("error"); ax.set_title("Eigensolver: spatial order"); ax.legend()
 
 # 2. temporal: self-convergence of the two TDSE solvers
@@ -36,7 +36,7 @@ for cls, name in [(SplitStep1D, "split-step"), (CrankNicolson1D, "Crank-Nicolson
     e = [np.linalg.norm(run(T / n) - ref) * np.sqrt(g.dx) for n in ns]
     ax.loglog(T / ns, e, "o-", label=name)
 dts = T / ns
-ax.loglog(dts, 0.5 * e[0] * (dts / dts[0]) ** 2, "k--", lw=1, label=r"$\propto \Delta t^2$")
+ax.loglog(dts, 0.5 * e[0] * (dts / dts[0]) ** 2, "--", color=FG, lw=1, label=r"$\propto \Delta t^2$")
 ax.set_xlabel(r"$\Delta t$"); ax.set_ylabel(r"$\|\psi - \psi_{ref}\|$"); ax.set_title("TDSE solvers: temporal order"); ax.legend()
 
 # 3. imaginary-time relaxation

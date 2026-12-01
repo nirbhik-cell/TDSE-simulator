@@ -3,14 +3,14 @@
 import matplotlib.pyplot as plt
 import numpy as np
 
-from _common import save
+from _common import save, FG, DIM
 from tdse import (Grid1D, CrankNicolson1D, eigenstates_1d, gaussian_packet_1d, free, finite_well,
                   delta_well, morse, linear_potential)
 from tdse import analytic as an
 
 
 def panel(ax, x, V, E, psi, exact, title, xlim, ylim, scale):
-    ax.plot(x, V, color="k", lw=1.2)
+    ax.plot(x, V, color=FG, lw=1.2)
     for j, e in enumerate(E):
         ax.axhline(e, color="C%d" % (j % 10), lw=0.6, alpha=0.5)
         ax.plot(x, e + scale * psi[:, j], color="C%d" % (j % 10), lw=1.2)
@@ -30,14 +30,14 @@ E, psi = eigenstates_1d(g, free(g.x), 5)
 ax = axes[0, 0]
 panel(ax, g.x, np.zeros(g.n), E, psi, an.infinite_well_energy(np.arange(1, 6), W),
       r"Infinite well: $E_n = n^2\pi^2/2W^2$", (left - 0.3, right + 0.3), (0, 1.5), 0.25)
-ax.axvline(left, color="k", lw=2); ax.axvline(right, color="k", lw=2)
+ax.axvline(left, color=FG, lw=2); ax.axvline(right, color=FG, lw=2)
 
 # finite well
 g = Grid1D(L=40.0, n=2000); a, V0 = 4.0, 5.0
 exact = an.finite_well_levels(V0, a)
 E, psi = eigenstates_1d(g, finite_well(g.x, V0, a, center=0.5 * g.dx), len(exact))
 panel(axes[0, 1], g.x, finite_well(g.x, V0, a, center=0.5 * g.dx), E, psi, exact,
-      r"Finite well: roots of $k\tan(ka/2)=\kappa$", (-6, 6), (0, 6), 1.2)
+      r"Finite well: roots of $k\,\tan(ka/2)=\kappa$", (-6, 6), (0, 6), 1.2)
 
 # delta well
 g = Grid1D(L=40.0, n=4000)

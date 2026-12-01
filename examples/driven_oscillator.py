@@ -3,7 +3,7 @@
 import matplotlib.pyplot as plt
 import numpy as np
 
-from _common import save
+from _common import save, FG
 from tdse import Grid1D, DrivenSplitStep1D, gaussian_packet_1d, driven_harmonic, expect_x
 
 g = Grid1D(L=60.0, n=1200)
@@ -22,7 +22,7 @@ for ax, Om, label in [(axes[0], 0.6, r"off resonance, $\Omega = 0.6$"), (axes[1]
     ts = np.array(ts)
     exact = F / (1 - Om**2) * (np.cos(Om * ts) - np.cos(ts)) if Om != 1.0 else 0.5 * F * ts * np.sin(ts)
     ax.plot(ts, xs, lw=2, label="numerical")
-    ax.plot(ts, exact, "k--", lw=1, label="exact (Ehrenfest)")
+    ax.plot(ts, exact, "--", color=FG, lw=1, label="exact (Ehrenfest)")
     ax.set_title(label)
     ax.set_xlabel("t")
     ax.set_ylabel(r"$\langle x\rangle$")

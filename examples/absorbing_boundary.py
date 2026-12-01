@@ -3,7 +3,7 @@
 import matplotlib.pyplot as plt
 import numpy as np
 
-from _common import save
+from _common import save, DIM
 from tdse import Grid1D, SplitStep1D, gaussian_packet_1d, square_barrier, absorbing_boundary, norm_1d
 
 g = Grid1D(L=160.0, n=3200)
@@ -23,7 +23,7 @@ for col, (V, title) in enumerate([(V_real, "periodic box"), (V_cap, "with absorb
         t_now = t
         ax = axes[row, col]
         ax.plot(g.x, np.abs(psi) ** 2, lw=1.2)
-        ax.fill_between(g.x, 0, 0.1 * V_real / V0, color="gray", alpha=0.5)
+        ax.fill_between(g.x, 0, 0.1 * V_real / V0, color=DIM, alpha=0.5)
         if col == 1:
             ax.axvspan(-80, -60, color="tab:red", alpha=0.12)
             ax.axvspan(60, 80, color="tab:red", alpha=0.12)

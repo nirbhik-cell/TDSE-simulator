@@ -99,6 +99,17 @@ def restore(match):
 content = re.sub(r"<p>zzmath(\d+)zz</p>", restore, content)   # display math sits in its own paragraph
 content = re.sub(r"zzmath(\d+)zz", restore, content)
 
+# ---- <picture> (README, for GitHub's light/dark) -> an image pair that follows the site's theme toggle
+PICTURE = re.compile(
+    r'<picture>\s*<source media="\(prefers-color-scheme: dark\)" srcset="([^"]+)">\s*'
+    r'<img src="([^"]+)" alt="([^"]*)">\s*</picture>'
+)
+content = PICTURE.sub(
+    lambda m_: '<img class="fig-light" src="%s" alt="%s"><img class="fig-dark" src="%s" alt="%s">'
+    % (m_.group(2), m_.group(3), m_.group(1), m_.group(3)),
+    content,
+)
+
 # ---- links: files in the repo go to GitHub; figures are published next to the page ------------
 content = re.sub(
     r'href="((?:tests|tdse|examples|docs)/[^"]*|LICENSE)"',
@@ -153,7 +164,10 @@ page = f"""<!doctype html>
     <style>
       /* project page extras that the main stylesheet does not cover */
       .keynums {{ font: 500 0.82rem var(--font-mono); letter-spacing: 0.04em; color: var(--text-dim); margin-top: 0.4rem; }}
-      .article__body table img {{ margin: 0; border: 0; }}
+      /* each figure exists in a light and a dark variant; show the one that matches the theme */
+      .article__body img {{ border: 1px solid var(--line); }}
+      .article__body table img {{ margin: 0; }}
+      html[data-theme="dark"] .fig-light, html[data-theme="light"] .fig-dark {{ display: none; }}
       .article__body .arithmatex {{ overflow-x: auto; }}
       .article__body div.arithmatex {{ margin: 1.2rem 0; }}
       .article__body .katex {{ font-size: 1.02em; }}

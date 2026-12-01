@@ -9,7 +9,7 @@ resonances (T = 1 when q a = n pi, with q = sqrt(2 (E - V0))).
 import matplotlib.pyplot as plt
 import numpy as np
 
-from _common import save
+from _common import save, FG, DIM
 from tdse import Grid1D, CrankNicolson1D, gaussian_packet_1d, square_barrier
 from tdse import analytic as an
 
@@ -30,10 +30,10 @@ T_num = out[ok] / inc[ok]
 
 kk = np.linspace(0.4, 4.0, 1500)
 fig, ax = plt.subplots(figsize=(8, 3.8))
-ax.plot(0.5 * kk**2, an.barrier_transmission(kk, V0, a), "k", lw=1, label=r"exact $T(E)$")
-ax.plot(E, T_num, ".", ms=2.5, color="C3", label=r"one wavepacket, $|\phi_T|^2/|\phi_0|^2$")
-ax.axvline(V0, color="gray", ls=":", lw=1)
-ax.text(V0 + 0.05, 0.05, r"$E = V_0$", color="gray")
+ax.plot(0.5 * kk**2, an.barrier_transmission(kk, V0, a), color=FG, lw=1, label=r"exact $T(E)$")
+ax.plot(E, T_num, ".", ms=2.5, color="C1", label=r"one wavepacket, $|\phi_T|^2/|\phi_0|^2$")
+ax.axvline(V0, color=DIM, ls=":", lw=1)
+ax.text(V0 + 0.05, 0.05, r"$E = V_0$", color=DIM)
 ax.set_xlabel(r"E  (units of $\hbar^2/mL_0^2$)")
 ax.set_ylabel("T")
 ax.set_title(f"Square barrier, $V_0 = {V0:g}$, $a = {a:g}$: tunneling below, resonances above")

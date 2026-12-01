@@ -2,17 +2,13 @@
 
 import os
 
-import matplotlib
-
-matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.animation import FuncAnimation, PillowWriter
 
+from _common import DIM, out
 from tdse import Grid1D, CrankNicolson1D, gaussian_packet_1d, square_barrier
 
-OUT = os.path.join(os.path.dirname(__file__), "..", "figures")
-os.makedirs(OUT, exist_ok=True)
 
 V0, a, k0 = 2.0, 1.0, 1.4
 g = Grid1D(L=200.0, n=4000)
@@ -28,7 +24,7 @@ for _ in range(n_frames):
 
 fig, ax = plt.subplots(figsize=(8, 3.5))
 (line,) = ax.plot(g.x, frames[0], color="C0")
-ax.fill_between(g.x, 0, V / V0 * 0.12, color="gray", alpha=0.5, label="barrier (scaled)")
+ax.fill_between(g.x, 0, V / V0 * 0.12, color=DIM, alpha=0.5, label="barrier (scaled)")
 ax.set_xlim(-60, 60)
 ax.set_ylim(0, 0.14)
 ax.set_xlabel("x")
@@ -45,7 +41,7 @@ def update(i):
 
 
 FuncAnimation(fig, update, frames=n_frames, interval=50).save(
-    os.path.join(OUT, "tunneling.gif"), writer=PillowWriter(fps=20)
+    out("tunneling.gif"), writer=PillowWriter(fps=20)
 )
 plt.close(fig)
 

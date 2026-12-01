@@ -2,17 +2,13 @@
 
 import os
 
-import matplotlib
-
-matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.animation import FuncAnimation, PillowWriter
 
+from _common import out
 from tdse import Grid2D, SplitStep2D, gaussian_packet_2d, double_slit_wall, norm_2d
 
-OUT = os.path.join(os.path.dirname(__file__), "..", "figures")
-os.makedirs(OUT, exist_ok=True)
 
 g = Grid2D(Lx=40.0, Ly=40.0, nx=512, ny=512)
 X, Y = g.mesh
@@ -50,7 +46,7 @@ def update(i):
 
 
 FuncAnimation(fig, update, frames=n_frames, interval=50).save(
-    os.path.join(OUT, "double_slit.gif"), writer=PillowWriter(fps=15)
+    out("double_slit.gif"), writer=PillowWriter(fps=15)
 )
 plt.close(fig)
 
@@ -63,6 +59,6 @@ ax.set_xlabel("y")
 ax.set_ylabel(r"$|\psi|^2$ at x = 12")
 ax.set_title("Interference fringes on the screen")
 fig.tight_layout()
-fig.savefig(os.path.join(OUT, "double_slit_screen.png"), dpi=140)
+fig.savefig(out("double_slit_screen.png"), dpi=140)
 plt.close(fig)
 print("Saved double_slit.gif and double_slit_screen.png")
