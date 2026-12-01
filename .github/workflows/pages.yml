@@ -22,10 +22,13 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - name: Stage site
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build site from README
         run: |
-          mkdir site
-          cp docs/index.html site/
+          pip install markdown pygments
+          python docs/build_site.py
           cp -r figures site/figures
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
