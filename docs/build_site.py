@@ -216,8 +216,8 @@ page = f"""<!doctype html>
           <div class="site-footer__top">
             <p>Every solver here was checked against an exact answer first.</p>
             <ul class="social-links" aria-label="Contact links">
-              <li><a class="social-link" href="https://www.github.com/nirbhik-cell" aria-label="GitHub" target="_blank" rel="noopener me">GitHub</a></li>
-              <li><a class="social-link" href="https://www.linkedin.com/in/nirbhik-gupta" aria-label="LinkedIn" target="_blank" rel="noopener me">LinkedIn</a></li>
+              <li><a class="social-link" href="https://www.github.com/nirbhik-cell" aria-label="GitHub" target="_blank" rel="noopener me"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.18-3.37-1.18-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.9 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02A9.57 9.57 0 0 1 12 7.85c.85 0 1.71.12 2.51.36 1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg></a> </li>
+              <li><a class="social-link" href="https://www.linkedin.com/in/nirbhik-gupta" aria-label="LinkedIn" target="_blank" rel="noopener me"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.3 3.5a2.3 2.3 0 1 1 0 4.6 2.3 2.3 0 0 1 0-4.6ZM3.3 9h4v11.7h-4V9Zm6.5 0h3.8v1.6h.05c.53-1 1.83-2 3.77-2 4.03 0 4.78 2.65 4.78 6.1v6h-4v-5.32c0-1.27-.02-2.9-1.77-2.9s-2.05 1.38-2.05 2.8v5.42h-4V9Z"/></svg></a> </li>
             </ul>
           </div>
           <div class="site-footer__base">
