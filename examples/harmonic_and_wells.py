@@ -1,7 +1,5 @@
 """Eigenstates of a harmonic oscillator and a double well, plus a coherent state."""
 
-import os
-
 import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.animation import FuncAnimation, PillowWriter
@@ -19,21 +17,16 @@ from tdse import (
 
 # 1. Spectra
 fig, axes = plt.subplots(1, 2, figsize=(11, 4.5))
-for ax, (name, grid, V, ylim) in zip(
-    axes,
-    [
-        ("Harmonic oscillator", Grid1D(24.0, 2400), None, 7),
-        ("Double well", Grid1D(24.0, 2400), None, 7),
-    ],
-):
-    V = harmonic(grid.x) if name.startswith("Harm") else double_well(grid.x, a=2.0, b=1.0)
+grid = Grid1D(24.0, 2400)
+systems = [("Harmonic oscillator", harmonic(grid.x)), ("Double well", double_well(grid.x, a=2.0, b=1.0))]
+for ax, (name, V) in zip(axes, systems):
     E, psi = eigenstates_1d(grid, V, n_states=6)
     ax.plot(grid.x, V, color=FG)
     for n in range(6):
         ax.axhline(E[n], color=DIM, lw=0.5)
         ax.plot(grid.x, E[n] + 0.8 * psi[:, n] / np.abs(psi[:, n]).max() * 0.4)
     ax.set_xlim(-6, 6)
-    ax.set_ylim(0, ylim)
+    ax.set_ylim(0, 7)
     ax.set_title(f"{name}: " + ", ".join(f"{e:.3f}" for e in E[:4]) + " ...")
     ax.set_xlabel("x")
     ax.set_ylabel("E")

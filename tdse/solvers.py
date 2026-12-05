@@ -12,8 +12,18 @@ import numpy as np
 import scipy.sparse as sp
 from scipy.sparse.linalg import splu
 
+from .observables import energy_1d
 
-class CrankNicolson1D:
+
+class _Solver:
+    def evolve(self, psi, n_steps):
+        """Apply `step` n_steps times and return the new state."""
+        for _ in range(n_steps):
+            psi = self.step(psi)
+        return psi
+
+
+class CrankNicolson1D(_Solver):
     def __init__(self, grid, V, dt):
         self.grid = grid
         self.dt = dt
@@ -32,13 +42,8 @@ class CrankNicolson1D:
     def step(self, psi):
         return self._lu.solve(self._B @ psi)
 
-    def evolve(self, psi, n_steps):
-        for _ in range(n_steps):
-            psi = self.step(psi)
-        return psi
 
-
-class SplitStep1D:
+class SplitStep1D(_Solver):
     def __init__(self, grid, V, dt):
         self.grid = grid
         self.dt = dt
@@ -50,13 +55,8 @@ class SplitStep1D:
         psi = np.fft.ifft(self._kinetic * np.fft.fft(psi))
         return self._half_V * psi
 
-    def evolve(self, psi, n_steps):
-        for _ in range(n_steps):
-            psi = self.step(psi)
-        return psi
 
-
-class SplitStep2D:
+class SplitStep2D(_Solver):
     def __init__(self, grid, V, dt):
         self.grid = grid
         self.dt = dt
@@ -68,13 +68,8 @@ class SplitStep2D:
         psi = np.fft.ifft2(self._kinetic * np.fft.fft2(psi))
         return self._half_V * psi
 
-    def evolve(self, psi, n_steps):
-        for _ in range(n_steps):
-            psi = self.step(psi)
-        return psi
 
-
-class DrivenSplitStep1D:
+class DrivenSplitStep1D(_Solver):
     """Split-step for a time-dependent potential V(x, t).
 
     `V_func(x, t)` is evaluated at the midpoint of each step, which keeps the
@@ -97,18 +92,14 @@ class DrivenSplitStep1D:
         self.t += self.dt
         return psi
 
-    def evolve(self, psi, n_steps):
-        for _ in range(n_steps):
-            psi = self.step(psi)
-        return psi
-
 
 def imaginary_time_states_1d(grid, V, n_states=1, dtau=0.01, n_steps=4000, tol=1e-12):
     """Lowest eigenstates by imaginary-time evolution (t -> -i tau).
 
     e^{-H tau} damps each component by e^{-E tau}, so the lowest energy survives.
     Excited states are found by projecting out the states already found after every
-    step. Strang splitting makes the energies off by O(dtau^2), and the box is periodic.
+    step. Strang splitting leaves the states off by O(dtau^2) and the energies, evaluated
+    with the unsplit H, by O(dtau^4). The box is periodic.
 
     Returns (E, psi) with psi[:, j] normalized, like eigenstates_1d.
     """
@@ -128,12 +119,10 @@ def imaginary_time_states_1d(grid, V, n_states=1, dtau=0.01, n_steps=4000, tol=1
                 psi = psi - phi * (np.sum(np.conj(phi) * psi) * dx)
             psi = psi / np.sqrt(np.sum(np.abs(psi) ** 2) * dx)
             if it % 50 == 0:
-                phi_k = np.fft.fft(psi)
-                E = (0.5 * np.sum(grid.k**2 * np.abs(phi_k) ** 2) / grid.n + np.sum(V * np.abs(psi) ** 2)) * dx
-                E = float(np.real(E))
+                E = energy_1d(psi, grid, V)
                 if abs(E - E_old) < tol:
                     break
                 E_old = E
         found.append(psi)
-        energies.append(E)
+        energies.append(energy_1d(psi, grid, V))  # of the final psi, not the last check
     return np.array(energies), np.array(found).T

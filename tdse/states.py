@@ -1,4 +1,4 @@
-"""Initial states and simple observables."""
+"""Initial states, norms and position statistics."""
 
 import numpy as np
 

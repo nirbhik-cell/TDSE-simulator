@@ -17,18 +17,19 @@ import html
 import os
 import re
 import sys
+from pathlib import Path
 
 import markdown
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = Path(__file__).resolve().parent.parent
 BASE = os.environ.get("ASSET_BASE", "").rstrip("/")  # "" means root-relative (same origin)
 REPO = "https://github.com/nirbhik-cell/TDSE-simulator"
 SITE = "https://nirbhik-cell.github.io"
 PAGE_URL = SITE + "/TDSE-simulator/"
 TITLE = "TDSE-simulator"
 
-readme = open(os.path.join(ROOT, "README.md"), encoding="utf-8").read()
-theory = open(os.path.join(ROOT, "docs", "theory.md"), encoding="utf-8").read()
+readme = (ROOT / "README.md").read_text(encoding="utf-8")
+theory = (ROOT / "docs" / "theory.md").read_text(encoding="utf-8")
 
 # The page supplies its own title, badge row and tagline.
 m = re.search(r"^\*\*([^\n]+)\*\*\s*$", readme, re.M)
@@ -46,7 +47,7 @@ main_part, _, license_part = readme_body.partition("\n## License")
 body = main_part + "\n\n" + theory_body + "\n\n## License" + license_part
 body = body.replace("(docs/theory.md)", "(#theory-and-validation-notes)")
 
-# ---- protect math from the markdown parser -------------------------------------------------
+# protect math from the markdown parser
 maths = []
 TOKEN = re.compile(
     r"(?P<code>```.*?```|`[^`\n]*`)"        # code is left alone
@@ -69,7 +70,7 @@ def protect(match):
 body = TOKEN.sub(protect, body)
 
 
-# ---- markdown -> html ----------------------------------------------------------------------
+# markdown -> html
 def slugify(value, sep):
     """Match GitHub's heading anchors so the README's own #links keep working."""
     value = re.sub(r"[^\w\- ]", "", value.strip().lower())
@@ -85,7 +86,7 @@ md = markdown.Markdown(
 )
 content = md.convert(body)
 
-# ---- restore math with the delimiters math.js renders ---------------------------------------
+# restore math with the delimiters math.js renders
 
 
 def restore(match):
@@ -99,7 +100,7 @@ def restore(match):
 content = re.sub(r"<p>zzmath(\d+)zz</p>", restore, content)   # display math sits in its own paragraph
 content = re.sub(r"zzmath(\d+)zz", restore, content)
 
-# ---- <picture> (README, for GitHub's light/dark) -> an image pair that follows the site's theme toggle
+# <picture> (README, for GitHub's light/dark) -> an image pair that follows the site's theme toggle
 PICTURE = re.compile(
     r'<picture>\s*<source media="\(prefers-color-scheme: dark\)" srcset="([^"]+)">\s*'
     r'<img src="([^"]+)" alt="([^"]*)">\s*</picture>'
@@ -110,21 +111,19 @@ content = PICTURE.sub(
     content,
 )
 
-# ---- links: files in the repo go to GitHub; figures are published next to the page ------------
+# links: files in the repo go to GitHub; figures are published next to the page
 content = re.sub(
     r'href="((?:tests|tdse|examples|docs)/[^"]*|LICENSE)"',
     lambda m_: 'href="%s/blob/main/%s"' % (REPO, m_.group(1)),
     content,
 )
 
-# ---- table of contents from the h2 headings ----------------------------------------------------
+# table of contents from the h2 headings
 heads = re.findall(r'<h2 id="([^"]+)">(.*?)<a class="headerlink"', content, re.S)
 toc = "".join(
     '<li><a href="#%s">%s</a></li>' % (i, re.sub(r"^\d+\.\s*", "", re.sub(r"<[^>]+>", "", t).strip()))
     for i, t in heads
 )
-
-A = BASE  # prefix for the main site's assets
 
 page = f"""<!doctype html>
 <html lang="en" data-theme="dark">
@@ -142,7 +141,7 @@ page = f"""<!doctype html>
     <meta property="og:url" content="{PAGE_URL}">
     <meta property="og:type" content="article">
     <meta property="og:image" content="{PAGE_URL}figures/textbook_systems.png">
-    <link rel="icon" href="{A}/assets/images/favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="{BASE}/assets/images/favicon.svg" type="image/svg+xml">
     <script>
       (function () {{
         var root = document.documentElement;
@@ -157,10 +156,10 @@ page = f"""<!doctype html>
         root.classList.add("js");
       }})();
     </script>
-    <link rel="preload" href="{A}/assets/fonts/newsreader-var.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="{A}/assets/fonts/jetbrains-mono-var.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="{A}/assets/css/main.css">
-    <link rel="stylesheet" href="{A}/assets/vendor/katex/katex.min.css">
+    <link rel="preload" href="{BASE}/assets/fonts/newsreader-var.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="{BASE}/assets/fonts/jetbrains-mono-var.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="{BASE}/assets/css/main.css">
+    <link rel="stylesheet" href="{BASE}/assets/vendor/katex/katex.min.css">
     <style>
       /* project page extras that the main stylesheet does not cover */
       .keynums {{ font: 500 0.82rem var(--font-mono); letter-spacing: 0.04em; color: var(--text-dim); margin-top: 0.4rem; }}
@@ -215,7 +214,7 @@ page = f"""<!doctype html>
     <h1>{TITLE}</h1>
     <p class="article__lede">{html.escape(lede)}</p>
     <p class="article__links"><a href="{REPO}" target="_blank" rel="noopener">Source on GitHub</a></p>
-    <p class="keynums">&hbar; = m = 1 &nbsp;&middot;&nbsp; unitary to 10<sup>&minus;10</sup> &nbsp;&middot;&nbsp; second order in &Delta;t and &Delta;x &nbsp;&middot;&nbsp; 31 tests against exact results</p>
+    <p class="keynums">&hbar; = m = 1 &nbsp;&middot;&nbsp; unitary to 10<sup>&minus;10</sup> &nbsp;&middot;&nbsp; second order in &Delta;t and &Delta;x &nbsp;&middot;&nbsp; 35 tests against exact results</p>
   </header>
   <nav class="toc" aria-labelledby="toc-title">
     <h2 id="toc-title">On this page</h2>
@@ -241,16 +240,15 @@ page = f"""<!doctype html>
         </footer>
       </div>
     </div>
-    <script src="{A}/assets/js/site.js" defer></script>
-    <script src="{A}/assets/vendor/katex/katex.min.js" defer></script>
-    <script src="{A}/assets/vendor/katex/auto-render.min.js" defer></script>
-    <script src="{A}/assets/js/math.js" defer></script>
+    <script src="{BASE}/assets/js/site.js" defer></script>
+    <script src="{BASE}/assets/vendor/katex/katex.min.js" defer></script>
+    <script src="{BASE}/assets/vendor/katex/auto-render.min.js" defer></script>
+    <script src="{BASE}/assets/js/math.js" defer></script>
   </body>
 </html>
 """
 
-out_dir = os.path.join(ROOT, "site")
-os.makedirs(out_dir, exist_ok=True)
-with open(os.path.join(out_dir, "index.html"), "w", encoding="utf-8") as f:
-    f.write(page)
-print("wrote", os.path.join(out_dir, "index.html"), "with", len(maths), "math pieces,", len(heads), "sections")
+out = ROOT / "site" / "index.html"
+out.parent.mkdir(exist_ok=True)
+out.write_text(page, encoding="utf-8")
+print("wrote", out, "with", len(maths), "math pieces,", len(heads), "sections")

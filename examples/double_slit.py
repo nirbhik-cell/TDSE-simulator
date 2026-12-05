@@ -1,7 +1,5 @@
 """2D double slit with the split-step Fourier method."""
 
-import os
-
 import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.animation import FuncAnimation, PillowWriter
@@ -14,7 +12,7 @@ g = Grid2D(Lx=40.0, Ly=40.0, nx=512, ny=512)
 X, Y = g.mesh
 V = double_slit_wall(X, Y, V0=300.0, wall_x=0.0, thickness=0.6, slit_width=0.8, slit_sep=3.0)
 
-# Absorbing-free periodic box: stop before the packet wraps around.
+# Periodic box with no absorber: stop before the packet wraps around.
 psi = gaussian_packet_2d(X, Y, x0=-10.0, y0=0.0, sigma=1.5, kx0=4.0, ky0=0.0)
 dt, steps_per_frame, n_frames = 0.002, 25, 125
 solver = SplitStep2D(g, V, dt)

@@ -1,13 +1,12 @@
 """Wavepacket hitting a rectangular barrier: animation plus T(E) comparison."""
 
-import os
-
 import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.animation import FuncAnimation, PillowWriter
 
 from _common import DIM, out
 from tdse import Grid1D, CrankNicolson1D, gaussian_packet_1d, square_barrier
+from tdse import analytic as an
 
 
 V0, a, k0 = 2.0, 1.0, 1.4
@@ -48,7 +47,5 @@ plt.close(fig)
 # Transmission coefficient vs analytic formula
 final = frames[-1]
 T_num = np.sum(final[g.x > a]) * g.dx
-E = 0.5 * k0**2
-kappa = np.sqrt(2 * (V0 - E))
-T_exact = 1.0 / (1.0 + V0**2 * np.sinh(kappa * a) ** 2 / (4 * E * (V0 - E)))
+T_exact = an.barrier_transmission(k0, V0, a)
 print(f"Transmission: numeric = {T_num:.4f}, analytic(k0) = {T_exact:.4f}")

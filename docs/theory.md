@@ -43,7 +43,7 @@ For $V$ at most quadratic in $x$, $V'$ is linear, so $\langle V'(x)\rangle = V'(
 
 Writing $\rho=|\psi|^2$ and $\mathbf j=\operatorname{Im}(\psi^*\nabla\psi)$, a real $V$ gives $\partial_t\rho+\nabla\cdot\mathbf j=0$. If $V\to V-iW$ with $W(\mathbf r)\ge0$, the same calculation as §2.1 with $\hat H^\dagger = \hat H + 2iW$ gives
 $$\frac{d}{dt}\int|\psi|^2\,d\mathbf r = -2\int W|\psi|^2\,d\mathbf r\;\le 0.$$
-Probability can only be removed, and at a rate set by $W$ where the wave is. This is the basis of absorbing boundaries ([§3.6](#36-absorbing-boundaries)).
+Probability can only be removed, at a rate set by the value of $W$ where the wave is. This is the basis of absorbing boundaries ([§3.6](#36-absorbing-boundaries)).
 
 ## 3. Numerical methods
 
@@ -59,7 +59,7 @@ A real symmetric matrix is Hermitian, so everything in §2.1 applies to the disc
 
 **Discrete dispersion relation.** On a plane wave $e^{ikx_j}$ the stencil gives $-\tfrac12\partial_x^2\to\omega_h(k)=\dfrac{1-\cos k\Delta x}{\Delta x^2}$, compared with the exact $k^2/2$:
 $$\omega_h(k)=\frac{k^2}{2}-\frac{\Delta x^2k^4}{24}+O(\Delta x^4k^6).$$
-The discrete kinetic energy is too small, increasingly so at large $k$, and the maximum is $\omega_h(\pi/\Delta x)=2/\Delta x^2$ instead of $\pi^2/(2\Delta x^2)$. It gives the discretization error of the eigenvalues in [§3.2](#32-eigenvalue-error-is-second-order-in-dx) and the late convergence of Crank–Nicolson in [§6](#6-debugging-notes).
+The discrete kinetic energy is too small, increasingly so at large $k$, and the maximum is $\omega_h(\pi/\Delta x)=2/\Delta x^2$ instead of $\pi^2/(2\Delta x^2)$. This causes the discretization error of the eigenvalues in [§3.2](#32-eigenvalue-error-is-second-order-in-dx) and the late convergence of Crank–Nicolson in [§6](#6-debugging-notes).
 
 ### 3.2 Eigenvalue error is second order in dx
 
@@ -116,7 +116,7 @@ From §2.2, replacing $t$ by $-i\tau$ gives $\psi(\tau)=\sum_nc_ne^{-E_n\tau}\ph
 $$E(\tau)-E_0=O\big(e^{-2(E_1-E_0)\tau}\big)$$
 (or with the gap to the lowest state present in the start vector, when parity or symmetry removes $\phi_1$).
 
-`imaginary_time_states_1d` applies the Strang scheme of §3.4 with $e^{-V\Delta\tau/2}\,\mathcal F^{-1}e^{-k^2\Delta\tau/2}\mathcal F\,e^{-V\Delta\tau/2}$ (now a real contraction), renormalizing each step. The fixed point is an eigenstate of the nearby Hamiltonian $\tilde H$ from §3.4, so the converged energies carry an $O(\Delta\tau^2)$ systematic error. The convergence figure shows both effects: the residual plateau is set by $\Delta\tau$ and the box. Excited states are found by projecting out the states already found (Gram–Schmidt) after every step; the error then comes from the accuracy of those lower states as well.
+`imaginary_time_states_1d` applies the Strang scheme of §3.4 with $e^{-V\Delta\tau/2}\,\mathcal F^{-1}e^{-k^2\Delta\tau/2}\mathcal F\,e^{-V\Delta\tau/2}$ (now a real contraction), renormalizing each step. The fixed point is an eigenstate of the nearby Hamiltonian $\tilde H$ from §3.4, so the converged states are off by $O(\Delta\tau^2)$. The energy is evaluated with $H$ itself, not $\tilde H$, and it is stationary at an eigenstate of $H$, so the state error enters it squared: the systematic error in $E$ is $O(\Delta\tau^4)$. The convergence figure shows both the exponential relaxation and this residual plateau, which falls by $5^4=625$ from $\Delta\tau=0.05$ to $0.01$. Excited states are found by projecting out the states already found (Gram–Schmidt) after every step; the error then comes from the accuracy of those lower states as well.
 
 ### 3.6 Absorbing boundaries
 
@@ -127,7 +127,7 @@ Two requirements compete:
 - To absorb, $\eta w/(3k)$ must be large, around 3.5 or more for $P\lesssim10^{-3}$. The slowest momentum present sets $k$.
 - To avoid reflection, the ramp must be smooth on the scale of the local wavelength, $|dW/dx|\ll k^3$. Otherwise it acts like a barrier. A wide, gentle ramp satisfies both conditions. A narrow, strong one fails the second.
 
-*Numerical check.* For the 1D test with $k_0=3$, $\eta=2$, $w=10$ the contiguous absorbing region across the periodic seam is $2w=20$ wide, giving $P\approx\exp(-2\cdot13.3/3)=1.4\times10^{-4}$; the measured remaining norm was $1.7\times10^{-4}$. With $\eta=0.5$ the same formula gives $P\approx0.41$ over the same span, which agrees with the observation that a weak absorber leaves most of the norm behind ([§6](#6-debugging-notes)).
+*Numerical check.* For the 1D test with $k_0=3$, $\eta=2$, $w=10$ the contiguous absorbing region across the periodic seam is $2w=20$ wide, giving $P\approx\exp(-2\cdot13.3/3)=1.4\times10^{-4}$; the measured remaining norm was $1.7\times10^{-4}$. With $\eta=0.5$ the same formula gives $P\approx0.11$ over the same span, which matches the roughly 10% of the norm left behind by a weak absorber ([§6](#6-debugging-notes)).
 
 For the contraction property with complex $V$ under split-step: $|e^{-i(V-iW)\Delta t/2}|=e^{-W\Delta t/2}\le1$, so no step can increase the norm.
 
@@ -149,7 +149,7 @@ For $V(x,t)$ the map for one step is no longer an exponential of a fixed matrix.
 
 ## 4. Analytic benchmarks
 
-Each reference below is derived, because a test is only as good as the reference.
+Each reference value used by the tests is derived below.
 
 ### 4.1 Free Gaussian spreading
 
@@ -205,7 +205,7 @@ For the demo ($k_0=4$, so $\lambda=1.571$; $d=3$; $a=0.8$; $L=12$) the angle of 
 
 The simulated value lies between the two analytic ones. Neither formula is exact here, because the screen is not in the far field: the Fresnel number $d^2/(\lambda L)\approx0.48$ is not small, the angle is large, and the packet (width $\sigma=1.5$, comparable with $d$) is finite in time. The qualitative structure (central maximum, symmetric side lobes, spacing set by $\lambda/d$) matches, and the position is within about $10\%$.
 
-**Wall leakage.** The wall is finite, $V_0=300$, with thickness $0.6$ and the packet energy is $E=8$. The tunnelling probability through it is $\sim e^{-2\kappa a}$ with $\kappa=\sqrt{2(300-8)}=24.2$, so $e^{-29}\approx2.5\times10^{-13}$: negligible. The finite wall costs nothing in accuracy here.
+**Wall leakage.** The wall is finite, $V_0=300$, with thickness $0.6$ and the packet energy is $E=8$. The tunneling probability through it is $\sim e^{-2\kappa a}$ with $\kappa=\sqrt{2(300-8)}=24.2$, so $e^{-29}\approx2.5\times10^{-13}$: negligible. The finite wall does not affect the accuracy here.
 
 ### 4.6 Textbook systems
 
@@ -219,7 +219,7 @@ Since $\theta_m=m\pi\Delta x/W$, expanding the cosine gives $E_m^{(h)}=E_m\big(1
 
 **Quantum revival.** Every energy is an integer multiple of $\pi^2/(2W^2)$, so the phases $e^{-iE_nt}$ all equal 1 together at
 $$T_{rev}=\frac{4W^2}{\pi}:\qquad E_nT_{rev}=2\pi n^2\ \Rightarrow\ \psi(T_{rev})=\psi(0).$$
-Any initial state returns to itself exactly, with no global phase. It tests a time evolver directly: a phase error that grows with $n^2$ (the dispersion error of §3.1) destroys the revival. The density $|\psi(x,t)|^2$ plotted over one revival period is the "quantum carpet".
+Any initial state returns to itself exactly, with no global phase. This makes it a direct test of a time evolver: a phase error that grows with $n^2$ (the dispersion error of §3.1) destroys the revival. The density $|\psi(x,t)|^2$ plotted over one revival period is the "quantum carpet".
 
 **Finite well.** For $V=0$ inside $|x|<a/2$ and $V_0$ outside, with $k=\sqrt{2E}$ and $\kappa=\sqrt{2(V_0-E)}$, even states are $\cos kx$ inside and $e^{-\kappa|x|}$ outside. Matching $\psi'/\psi$ at $x=a/2$ gives $-k\tan(ka/2)=-\kappa$. Odd states ($\sin kx$) give $-k\cot(ka/2)=\kappa$:
 $$\text{even: }k\tan\tfrac{ka}2=\kappa,\qquad\text{odd: }-k\cot\tfrac{ka}2=\kappa.$$

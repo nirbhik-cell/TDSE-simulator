@@ -10,7 +10,7 @@ $$i\,\frac{\partial\psi}{\partial t}=\hat H\psi,\qquad \hat H=-\tfrac12\nabla^2+
 |---|---|
 | <picture><source media="(prefers-color-scheme: dark)" srcset="figures/tunneling-dark.gif"><img src="figures/tunneling.gif" alt="Wavepacket tunneling through a barrier"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="figures/double_slit-dark.gif"><img src="figures/double_slit.gif" alt="Wavepacket passing through two slits"></picture> |
 
-This repository solves the time-dependent Schrödinger equation on a grid and uses it to reproduce the standard results of a first quantum mechanics course: tunneling, interference, quantized levels, coherent states, resonance and revivals. Each one is compared with its analytic solution, so the plots are evidence as well as pictures. Derivations are in [docs/theory.md](docs/theory.md), and the same text is on the [project page](https://nirbhik-cell.github.io/TDSE-simulator/).
+This repository solves the time-dependent Schrödinger equation on a grid and uses it to reproduce the standard results of a first quantum mechanics course: tunneling, interference, quantized levels, coherent states, resonance and revivals. Each one is compared with its analytic solution. Derivations are in [docs/theory.md](docs/theory.md), and the same text is on the [project page](https://nirbhik-cell.github.io/TDSE-simulator/).
 
 ## The physical picture
 
@@ -30,7 +30,7 @@ The time scale is $2\sigma_0^2$. Any broadening of a packet in the simulations b
 
 ### Unitarity
 
-The exact evolution is $\psi(t+\Delta t)=e^{-i\hat H\Delta t}\psi(t)$. For Hermitian $\hat H$ this operator is unitary: it rotates $\psi$ without changing its length, which is the conservation of probability. A numerical step should have the same property. The ones used here are unitary to rounding error, and a test checks that the norm stays 1 to $10^{-10}$.
+The exact evolution is $\psi(t+\Delta t)=e^{-i\hat H\Delta t}\psi(t)$. For Hermitian $\hat H$ this operator is unitary: it rotates $\psi$ without changing its length, which is the conservation of probability. A numerical step should have the same property. The time steps used here are unitary to rounding error, and a test checks that the norm stays 1 to $10^{-10}$.
 
 ### Stationary states
 
@@ -52,9 +52,9 @@ The points come from one packet and the line is the exact $T(E)$. They differ by
 
 ## Interference
 
-A packet with $k_0=4$ has de Broglie wavelength $\lambda=2\pi/k_0=1.57$. It meets a wall with two slits of width 0.8, separated by $d=3$. Each slit acts as a source, and the density has a maximum where the two waves arrive in phase, $d\sin\theta_m=m\lambda$. The width of a single slit adds an envelope with zeros at $a\sin\theta=m\lambda$. The fringes are in $|\psi|^2$, so a single particle does not show them. They build up in the distribution of many arrivals, and it is the amplitudes that add, not the probabilities.
+A packet with $k_0=4$ has de Broglie wavelength $\lambda=2\pi/k_0=1.57$. It meets a wall with two slits of width 0.8, separated by $d=3$. Each slit acts as a source, and the density has a maximum where the two waves arrive in phase, $d\sin\theta_m=m\lambda$. The width of a single slit adds an envelope with zeros at $a\sin\theta=m\lambda$. A single particle does not show the fringes, which live in $|\psi|^2$ and build up over many arrivals. They arise because the amplitudes from the two slits add, not the probabilities.
 
-On the screen at $x=12$ the first side maximum is at $y=\pm6.8$. The small-angle (Fraunhofer) formula $\lambda L/d$ gives 6.3 and the exact angle gives 7.4. Neither should be exact here. The Fresnel number $d^2/\lambda L\approx0.5$ puts the screen in the near field, the packet is only about as wide as the slit spacing, and it is finite in time. The simulation falls between the two. The wall is finite ($V_0=300$), but tunneling through it is about $10^{-13}$, so it acts as a hard wall.
+On the screen at $x=12$ the first side maximum is at $y=\pm6.8$. The small-angle (Fraunhofer) formula $\lambda L/d$ gives 6.3 and the exact angle gives 7.4. Neither formula should be exact here. The Fresnel number $d^2/\lambda L\approx0.5$ puts the screen in the near field, the packet is only about as wide as the slit spacing, and it is finite in time. The simulation falls between the two. The wall is finite ($V_0=300$), but tunneling through it is about $10^{-13}$, so it acts as a hard wall.
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="figures/double_slit_screen-dark.png"><img src="figures/double_slit_screen.png" alt="Probability density along the screen at x = 12"></picture>
 
@@ -62,7 +62,7 @@ The density along the screen at $x=12$ once the packet has arrived.
 
 ## Quantization
 
-Confining a wave forces standing-wave solutions. In an infinite well of width $W$ the wavefunction vanishes at the walls, so $\psi_n=\sqrt{2/W}\sin(n\pi x/W)$ and $E_n=n^2\pi^2/2W^2$. The energy grows as $n^2$ and falls as the well widens, and state $n$ has $n-1$ nodes. With hard walls, the solver is an infinite well. The finite-difference Hamiltonian has the exact spectrum $E_m=(1-\cos\frac{m\pi}{N+1})/\Delta x^2$, so a test can confirm the machinery to $10^{-12}$ before any physics is asked of it.
+Confining a wave forces standing-wave solutions. In an infinite well of width $W$ the wavefunction vanishes at the walls, so $\psi_n=\sqrt{2/W}\sin(n\pi x/W)$ and $E_n=n^2\pi^2/2W^2$. The energy grows as $n^2$ and falls as the well widens, and state $n$ has $n-1$ nodes. A grid with hard walls is itself an infinite well. The finite-difference Hamiltonian has the exact spectrum $E_m=(1-\cos\frac{m\pi}{N+1})/\Delta x^2$, so a test can check the solver against it to $10^{-12}$.
 
 When the walls are finite the wavefunction leaks into the forbidden region and the levels drop, as if the well were slightly wider. The bound states of a finite well solve $k\tan(ka/2)=\kappa$ (even) and $-k\cot(ka/2)=\kappa$ (odd). For $V_0=5$, $a=4$ there are five. The number of bound states grows with $\sqrt{V_0}\,a$, and in one dimension there is always at least one.
 
@@ -74,7 +74,7 @@ Numerical levels and wavefunctions, with the exact energies marked in red.
 
 ### Revivals
 
-The bottom right panel is the infinite-well quantum carpet, $|\psi(x,t)|^2$ over one revival time. The energies $E_n\propto n^2$ are all multiples of one number, so the phases $e^{-iE_nt}$ come back into step together at $T_{rev}=4W^2/\pi$ and the packet reassembles exactly. In between, the interference of the terms draws the carpet. The revival is a hard test of the time evolution: an error in the phase of the high-$n$ components destroys it.
+The bottom right panel is the infinite-well quantum carpet, $|\psi(x,t)|^2$ over one revival time. The energies $E_n\propto n^2$ are all multiples of one number, so the phases $e^{-iE_nt}$ come back into step together at $T_{rev}=4W^2/\pi$ and the packet reassembles exactly. Between revivals, interference among the terms draws the pattern of the carpet. The revival is a hard test of the time evolution: an error in the phase of the high-$n$ components destroys it.
 
 ## Coherent states and resonance
 
@@ -94,7 +94,7 @@ A coherent state in a harmonic trap: the Gaussian slides back and forth without 
 
 A periodic box is awkward for scattering, because what leaves one side comes back in at the other. The fix is a complex potential $V\to V-iW(x)$ with $W\ge0$. The Hamiltonian is then not Hermitian and
 $$\frac{d}{dt}\int|\psi|^2\,d\mathbf r=-2\int W|\psi|^2\,d\mathbf r\le0,$$
-so probability can only be removed, and only where $W\neq0$. This is the optical-model device of nuclear physics, where absorption stands for flux lost to channels that are not modeled. A quadratic ramp at the box edges absorbs an outgoing wave of wavenumber $k$ down to about $\exp(-2\eta w/3k)$, where $\eta$ is the strength and $w$ the width of the ramp. The ramp has to vary slowly compared with the wavelength, or it reflects like any abrupt change of medium. Without it the packet wraps around the box and interferes with itself.
+so probability can only be removed, and only where $W\neq0$. Nuclear physics uses the same device in the optical model, where absorption stands for flux lost to channels that are not modeled. A quadratic ramp at the box edges absorbs an outgoing wave of wavenumber $k$ down to about $\exp(-2\eta w/3k)$, where $\eta$ is the strength and $w$ the width of the ramp. The ramp has to vary slowly compared with the wavelength, or it reflects like any abrupt change of medium. Without it the packet wraps around the box and interferes with itself.
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="figures/absorbing_boundary-dark.png"><img src="figures/absorbing_boundary.png" alt="A packet leaving a periodic box with and without an absorbing boundary"></picture>
 
@@ -104,7 +104,7 @@ so probability can only be removed, and only where $W\neq0$. This is the optical
 |---|---|---|---|---|
 | Crank–Nicolson | $(1+\tfrac{i\Delta t}{2}\hat H)\psi'=(1-\tfrac{i\Delta t}{2}\hat H)\psi$, a unitary approximation to the exponential | hard walls | 2 in $\Delta t$ and $\Delta x$ | $O(N)$, one tridiagonal factorization reused |
 | Split-step Fourier | alternate $e^{-iV\Delta t/2}$ in position space and $e^{-ik^2\Delta t/2}$ in momentum space | periodic | 2 in $\Delta t$, spectral in $x$ | $O(N\log N)$ |
-| Imaginary time | $e^{-\hat H\tau}$ damps each state by $e^{-E_n\tau}$ and keeps the lowest | periodic | $\Delta\tau^2$ in $E$ | $O(N\log N)$ |
+| Imaginary time | $e^{-\hat H\tau}$ damps each state by $e^{-E_n\tau}$ and keeps the lowest | periodic | $\Delta\tau^4$ in $E$, $\Delta\tau^2$ in $\psi$ | $O(N\log N)$ |
 | Tridiagonal eigensolver | diagonalize the finite-difference $\hat H$ | hard walls | 2 in $\Delta x$ | $O(N)$ per level |
 
 Crank–Nicolson uses the Cayley form of the exponential, which is exactly unitary for Hermitian $\hat H$, so probability is conserved for any time step and the scheme is stable without conditions. Its phase error per step is $(E\Delta t)^3/12$. That grows as $E^3$, so the high-energy components limit the accuracy.
@@ -115,7 +115,7 @@ Writing $t\to-i\tau$ turns the phases $e^{-iE_nt}$ into decays $e^{-E_n\tau}$. A
 
 ## What is checked
 
-31 tests, about 15 s. Each compares the code with an analytic result or a convergence rate.
+35 tests, about 15 s. Each compares the code with an analytic result or a convergence rate.
 
 | Physics | Exact result | Tolerance |
 |---|---|---|
@@ -136,7 +136,8 @@ Writing $t\to-i\tau$ turns the phases $e^{-iE_nt}$ into decays $e^{-E_n\tau}$. A
 | Morse | $\omega_0(n+\frac12)-\omega_0^2(n+\frac12)^2/4D$, lowest six levels | $5\times10^{-4}$ |
 | Bouncing ball | $\lvert a_n\rvert(F^2/2)^{1/3}$, zeros of Ai | $10^{-3}$ |
 | Imaginary time | lowest three harmonic levels and states agree with the eigensolver; the double-well doublet is split far below the next gap | $2\times10^{-3}$ |
-| Absorption | norm left after the packet exits; the same run without the absorber keeps norm 1 | $10^{-3}$ (1D split-step, 2D), $10^{-2}$ (Crank–Nicolson) |
+| Imaginary-time order | energy error falls $16\times$ when $\Delta\tau$ halves, lowest three harmonic levels | 10% |
+| Absorption | norm left after the packet exits; the same run without the absorber keeps norm 1 | $10^{-3}$ (1D split-step and Crank–Nicolson, 2D split-step) |
 | Cross-check | Crank–Nicolson and split-step agree on a barrier problem | 0.02 in density |
 | Time order | error falls $4\times$ when $\Delta t$ halves, for both evolvers | 15% |
 | Entanglement | the Schmidt entropy of a product state is 0 | $10^{-10}$ |
@@ -147,9 +148,9 @@ From left to right: eigenvalue error against $\Delta x$, evolver error against $
 
 ## Scales and units
 
-Everything is in $\hbar=m=1$. For a length unit $L_0$ the energy unit is $\hbar^2/mL_0^2$ and the time unit is $mL_0^2/\hbar$. For an electron and $L_0=1$ nm these are 0.0762 eV and 8.64 fs, so the tunneling run above, which lasts about 25 time units, covers 0.2 ps. A harmonic trap with $\omega=1$ has level spacing equal to one energy unit.
+Everything is in $\hbar=m=1$. For a length unit $L_0$ the energy unit is $\hbar^2/mL_0^2$ and the time unit is $mL_0^2/\hbar$. For an electron and $L_0=1$ nm these are 0.0762 eV and 8.64 fs, so the tunneling animation above, which runs for 72 time units, covers 0.62 ps. A harmonic trap with $\omega=1$ has level spacing equal to one energy unit.
 
-Two conditions decide whether a run can be trusted. The grid has to resolve the shortest wavelength present, $k_{max}\Delta x\lesssim\pi$, and in practice well below that for the finite-difference solvers, whose dispersion error goes as $k^4\Delta x^2$. The time step has to resolve the fastest phase, $\Delta t\,E_{max}\ll1$. Stability does not limit the time step for these schemes. Accuracy does.
+Two conditions decide whether a run can be trusted. The grid has to resolve the shortest wavelength present, $k_{max}\Delta x\lesssim\pi$, and in practice well below that for the finite-difference solvers, whose dispersion error goes as $k^4\Delta x^2$. The time step has to resolve the fastest phase, $\Delta t\,E_{max}\ll1$. For these schemes the time step is limited by accuracy, not by stability.
 
 ## Limitations
 

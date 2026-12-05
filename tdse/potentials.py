@@ -1,4 +1,4 @@
-"""Potential energy functions V(x) and V(x, y). All return arrays."""
+"""Potential energy functions V(x) and V(x, y). Each function returns an array."""
 
 import numpy as np
 

@@ -16,6 +16,7 @@ from tdse import (
     harmonic,
     absorbing_boundary,
     absorbing_boundary_2d,
+    double_well,
     driven_harmonic,
     eigenstates_1d,
     imaginary_time_states_1d,
@@ -72,9 +73,28 @@ def test_imaginary_time_matches_eigensolver():
         assert overlap == pytest.approx(1.0, abs=1e-3)
 
 
-def test_imaginary_time_double_well_has_tunnel_split_doublet():
-    from tdse import double_well
+@pytest.mark.parametrize("n_steps", [1, 50, 75])
+def test_imaginary_time_energy_belongs_to_returned_state(n_steps):
+    # Stopping at the step limit, between convergence checks, must not return an old energy.
+    g = Grid1D(L=24.0, n=480)
+    V = harmonic(g.x)
+    E, psi = imaginary_time_states_1d(g, V, n_states=1, dtau=0.05, n_steps=n_steps, tol=0)
+    assert E[0] == pytest.approx(energy_1d(psi[:, 0], g, V), rel=1e-12)
 
+
+def test_imaginary_time_energy_error_is_fourth_order():
+    # States are off by O(dtau^2); the energy is stationary at an eigenstate, so it is off by O(dtau^4).
+    g = Grid1D(L=24.0, n=480)
+    V = harmonic(g.x)
+    errs = []
+    for dtau in (0.2, 0.1, 0.05):
+        E, _ = imaginary_time_states_1d(g, V, n_states=3, dtau=dtau, n_steps=int(round(60 / dtau)), tol=0)
+        errs.append(np.abs(E - (np.arange(3) + 0.5)))
+    assert errs[0] / errs[1] == pytest.approx(16.0, rel=0.1)
+    assert errs[1] / errs[2] == pytest.approx(16.0, rel=0.1)
+
+
+def test_imaginary_time_double_well_has_tunnel_split_doublet():
     g = Grid1D(L=16.0, n=640)
     V = double_well(g.x, a=2.0, b=2.0)
     E, _ = imaginary_time_states_1d(g, V, n_states=3, dtau=0.005, n_steps=20000)
